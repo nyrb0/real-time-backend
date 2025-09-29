@@ -25,11 +25,12 @@ io.on("connection", (socket) => {
     const userMessage = isExists
       ? `${user.name} ты снова присоединил(-ась)ся`
       : `${user.name} привет! Добро пожаловать на канал "${room}"`;
-    // Только этому пользователю
+      
+    // only one user
     socket.emit("message", {
       data: { user: { name: "Администрация" }, message: userMessage },
     });
-    // Всем остальным в комнате
+    // all send message
     socket.broadcast.to(user.room).emit("message", {
       data: {
         user: { name: "Администрация" },
@@ -47,6 +48,8 @@ io.on("connection", (socket) => {
       io.to(user.room).emit("message", { data: { user, message } });
     }
   });
+
+  // left channel
   socket.on("leftRoom", ({ params }) => {
     const user = removeUser(params);
     if (user) {
@@ -64,7 +67,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("removeUser", ({ target, ownerParams }) => {
-    // Находим владельца
+    // find owner channel
     const owner = findUser(ownerParams);
     if (!owner?.owner) {
       socket.emit("message", {
@@ -73,7 +76,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    // Удаляем целевого пользователя
+    // delete user
     const removedUser = removeUser(target);
     if (removedUser) {
       io.to(removedUser.room).emit("message", {
@@ -90,7 +93,7 @@ io.on("connection", (socket) => {
     }
   });
 
-  // Исправленный disconnect
+  // disconnect
   socket.on("disconnect", () => {
     console.log("User disconnected");
   });

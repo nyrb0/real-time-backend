@@ -5,17 +5,16 @@ const trimStr = (str) => str.trim().toLowerCase();
 const findUser = (user) => {
   const userName = trimStr(user.name);
   const userRoom = trimStr(user.room);
-
   return users.find(
     (user) => trimStr(user.name) === userName && trimStr(user.room) === userRoom
   );
 };
 
+// add user | register to rooom
 const addUser = ({ name, room, socketId }) => {
   const isExists = findUser({ name, room });
   const currentUser = isExists || { name, room, owner: false, socketId };
 
-  // Первый вошедший становится владельцем
   if (!isExists && !users.some((u) => u.room === room)) {
     currentUser.owner = true;
   }
@@ -26,6 +25,7 @@ const addUser = ({ name, room, socketId }) => {
 
 const getRoomUsers = (room) => users.filter((u) => u.room === room);
 
+// remove user in channe;
 const removeUser = (user) => {
   const foundUser = findUser(user);
 
